@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Quiz Pelajaran SD</title>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:linear-gradient(135deg,#ffecd2,#fcb69f);
+}
+
+.box{
+background:white;
+max-width:600px;
+margin:30px auto;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+h1{color:#ff7b00;}
+
+button{
+padding:10px 15px;
+margin:8px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+.choice{
+display:block;
+width:90%;
+margin:10px auto;
+background:#eee;
+}
+
+.choice:hover{
+background:#ff7b00;
+color:white;
+}
+
+#timer{color:red;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h1>📚 Quiz SD</h1>
+
+<div id="menu"></div>
+
+<div id="quiz" style="display:none;">
+<p id="timer"></p>
+<h3 id="q"></h3>
+<div id="opsi"></div>
+</div>
+
+<h2 id="hasil"></h2>
+</div>
+
+<script>
+// ================== DATABASE SOAL ==================
+// 👉 TAMBAH SOAL DI SINI
+
+const db={
+"Matematika":[
+{q:"1+1=?",a:["1","2","3","4"],c:1},
+{q:"2+3=?",a:["4","5","6","7"],c:1},
+{q:"4+5=?",a:["7","8","9","10"],c:2},
+{q:"6+3=?",a:["7","8","9","10"],c:2},
+{q:"7+5=?",a:["11","12","13","14"],c:1},
+
+{q:"10-1=?",a:["7","8","9","10"],c:2},
+{q:"9-4=?",a:["3","4","5","6"],c:2},
+{q:"8-3=?",a:["4","5","6","7"],c:1},
+{q:"7-2=?",a:["3","4","5","6"],c:2},
+{q:"15-5=?",a:["5","10","15","20"],c:1},
+
+{q:"2×3=?",a:["5","6","7","8"],c:1},
+{q:"3×4=?",a:["10","11","12","13"],c:2},
+{q:"5×2=?",a:["8","9","10","11"],c:2},
+{q:"4×4=?",a:["12","14","16","18"],c:2},
+{q:"6×3=?",a:["16","17","18","19"],c:2},
+
+{q:"8÷2=?",a:["2","3","4","5"],c:2},
+{q:"10÷2=?",a:["3","4","5","6"],c:2},
+{q:"12÷3=?",a:["2","3","4","5"],c:2},
+{q:"16÷4=?",a:["2","3","4","5"],c:2},
+{q:"20÷5=?",a:["2","3","4","5"],c:2},
+
+{q:"Angka setelah 29?",a:["28","29","30","31"],c:2},
+{q:"Angka sebelum 50?",a:["48","49","50","51"],c:1},
+{q:"Bilangan genap?",a:["3","5","7","8"],c:3},
+{q:"Bilangan ganjil?",a:["2","4","6","9"],c:3},
+{q:"1 lusin =",a:["10","11","12","13"],c:2},
+
+{q:"1 jam =",a:["30 menit","45 menit","60 menit","90 menit"],c:2},
+{q:"1 minggu =",a:["5 hari","6 hari","7 hari","8 hari"],c:2},
+{q:"Segitiga punya sisi?",a:["2","3","4","5"],c:1},
+{q:"Persegi punya sisi?",a:["3","4","5","6"],c:1},
+{q:"Nilai tempat 7 pada 72?",a:["Satuan","Puluhan","Ratusan","Ribu"],c:1},
+
+{q:"20+10=?",a:["20","25","30","35"],c:2},
+{q:"30+15=?",a:["40","45","50","55"],c:1},
+{q:"50-20=?",a:["20","25","30","35"],c:2},
+{q:"60-30=?",a:["20","25","30","35"],c:2},
+{q:"9+9=?",a:["16","17","18","19"],c:2},
+
+{q:"11+11=?",a:["20","21","22","23"],c:2},
+{q:"14-7=?",a:["5","6","7","8"],c:2},
+{q:"5×5=?",a:["20","25","30","35"],c:1},
+{q:"9×2=?",a:["16","17","18","19"],c:2},
+{q:"18÷2=?",a:["7","8","9","10"],c:2},
+
+{q:"100÷10=?",a:["5","10","15","20"],c:1},
+{q:"40+40=?",a:["60","70","80","90"],c:2},
+{q:"90-10=?",a:["70","75","80","85"],c:2},
+{q:"7×1=?",a:["5","6","7","8"],c:2},
+{q:"0+5=?",a:["0","3","5","10"],c:2},
+
+{q:"10×0=?",a:["0","5","10","1"],c:0},
+{q:"Bentuk lingkaran seperti?",a:["Bola","Buku","Pintu","Meja"],c:0},
+{q:"Angka terbesar?",a:["45","54","40","44"],c:1},
+{q:"Setengah dari 10?",a:["3","4","5","6"],c:2},
+{q:"25+25=?",a:["40","45","50","55"],c:2}
+],
+
+"IPA":[
+{q:"Matahari adalah?",a:["Planet","Bintang","Satelit","Awan"],c:1},
+{q:"Manusia bernapas dengan?",a:["Paru-paru","Insang","Kulit","Daun"],c:0},
+{q:"Ikan hidup di?",a:["Air","Darat","Api","Udara"],c:0},
+{q:"Hewan bertelur disebut?",a:["Vivipar","Ovipar","Mamalia","Herbivora"],c:1},
+{q:"Air jika dibekukan menjadi?",a:["Uap","Es","Awan","Salju"],c:1},
+
+{q:"Tumbuhan hijau karena?",a:["Air","Tanah","Klorofil","Akar"],c:2},
+{q:"Bagian tubuh untuk melihat?",a:["Hidung","Telinga","Mata","Kulit"],c:2},
+{q:"Bagian tubuh untuk mendengar?",a:["Mata","Telinga","Mulut","Hidung"],c:1},
+{q:"Siang hari ada?",a:["Bulan","Bintang","Matahari","Lampu"],c:2},
+{q:"Malam hari ada?",a:["Matahari","Pelangi","Bulan","Awan"],c:2},
+
+{q:"Hewan pemakan daging?",a:["Herbivora","Karnivora","Omnivora","Reptil"],c:1},
+{q:"Hewan pemakan tumbuhan?",a:["Karnivora","Herbivora","Omnivora","Mamalia"],c:1},
+{q:"Ayam berkembang biak dengan?",a:["Melahirkan","Telur","Tunas","Biji"],c:1},
+{q:"Kucing berkembang biak dengan?",a:["Telur","Melahirkan","Tunas","Biji"],c:1},
+{q:"Akar tumbuhan berfungsi untuk?",a:["Melihat","Menyerap air","Bernapas","Berbuah"],c:1},
+
+{q:"Daun berfungsi untuk?",a:["Makan","Fotosintesis","Minum","Tidur"],c:1},
+{q:"Benda cair contohnya?",a:["Batu","Air","Kayu","Besi"],c:1},
+{q:"Benda padat contohnya?",a:["Air","Minyak","Batu","Uap"],c:2},
+{q:"Benda gas contohnya?",a:["Air","Kayu","Udara","Tanah"],c:2},
+{q:"Pelangi muncul setelah?",a:["Panas","Hujan","Malam","Angin"],c:1},
+
+{q:"Air laut rasanya?",a:["Manis","Asin","Pahit","Tawar"],c:1},
+{q:"Planet tempat kita tinggal?",a:["Mars","Venus","Bumi","Jupiter"],c:2},
+{q:"Gunung mengeluarkan?",a:["Air","Lava","Angin","Awan"],c:1},
+{q:"Sumber energi terbesar di bumi?",a:["Angin","Air","Matahari","Api"],c:2},
+{q:"Burung bergerak dengan?",a:["Sirip","Sayap","Kaki","Tangan"],c:1},
+
+{q:"Ikan bergerak dengan?",a:["Kaki","Sayap","Sirip","Tangan"],c:2},
+{q:"Kulit berguna untuk?",a:["Melihat","Meraba","Mendengar","Berjalan"],c:1},
+{q:"Gigi untuk?",a:["Melihat","Mengunyah","Mendengar","Mencium"],c:1},
+{q:"Hidung untuk?",a:["Melihat","Mencium","Mendengar","Meraba"],c:1},
+{q:"Telinga untuk?",a:["Melihat","Makan","Mendengar","Meraba"],c:2},
+
+{q:"Hewan berkaki empat?",a:["Ayam","Kucing","Ikan","Burung"],c:1},
+{q:"Api bersifat?",a:["Dingin","Panas","Basah","Lunak"],c:1},
+{q:"Air mengalir dari tempat?",a:["Rendah ke tinggi","Tinggi ke rendah","Datar","Atas ke atas"],c:1},
+{q:"Es jika dipanaskan menjadi?",a:["Air","Uap","Batu","Awan"],c:0},
+{q:"Uap air jika dingin menjadi?",a:["Es","Air","Awan","Api"],c:1},
+
+{q:"Benda yang bisa mengapung di air?",a:["Batu","Kayu","Besi","Kaca"],c:1},
+{q:"Contoh sumber air?",a:["Sumur","Api","Tanah","Angin"],c:0},
+{q:"Tanaman butuh air untuk?",a:["Tidur","Hidup","Main","Diam"],c:1},
+{q:"Manusia butuh makan untuk?",a:["Lapar","Sehat","Tidur","Main"],c:1},
+{q:"Udara bersih baik untuk?",a:["Kesehatan","Main","Tidur","Lari"],c:0},
+
+{q:"Benda jatuh karena?",a:["Angin","Gravitasi","Air","Api"],c:1},
+{q:"Siang menjadi malam karena?",a:["Hujan","Bumi berputar","Angin","Awan"],c:1},
+{q:"Bulan terlihat saat?",a:["Siang","Malam","Pagi","Sore"],c:1},
+{q:"Suara berasal dari?",a:["Gerak","Getaran","Air","Api"],c:1},
+{q:"Hewan di darat bernapas dengan?",a:["Insang","Paru-paru","Kulit","Sirip"],c:1},
+
+{q:"Contoh hewan air?",a:["Kucing","Ikan","Ayam","Sapi"],c:1},
+{q:"Contoh hewan darat?",a:["Ikan","Paus","Kucing","Hiu"],c:2},
+{q:"Tumbuhan membuat makanan di?",a:["Akar","Daun","Batang","Bunga"],c:1},
+{q:"Langit berwarna?",a:["Merah","Biru","Hijau","Kuning"],c:1},
+{q:"Hujan berasal dari?",a:["Tanah","Awan","Laut","Gunung"],c:1}
+],
+
+"Bahasa Indonesia":[
+{q:"Huruf pertama dalam abjad adalah?",a:["A","B","C","D"],c:0},
+{q:"Lawan kata 'besar' adalah?",a:["Tinggi","Kecil","Panjang","Lebar"],c:1},
+{q:"Kata untuk menyebut ayah dan ibu?",a:["Teman","Guru","Orang tua","Tetangga"],c:2},
+{q:"Kalimat tanya diakhiri tanda?",a:[".","!","?",";"],c:2},
+{q:"Kalimat perintah biasanya diakhiri?",a:[".","!","?",";"],c:1},
+
+{q:"'Saya ... nasi' kata yang tepat?",a:["makan","minum","tidur","lari"],c:0},
+{q:"Lawan kata 'panas'?",a:["Hangat","Dingin","Terik","Kering"],c:1},
+{q:"Kata 'buku' termasuk benda?",a:["Hidup","Mati","Cair","Gas"],c:1},
+{q:"Huruf setelah A adalah?",a:["B","C","D","E"],c:0},
+{q:"Nama hari setelah Senin?",a:["Selasa","Rabu","Kamis","Jumat"],c:0},
+
+{q:"Kata untuk kegiatan melihat dengan mata?",a:["Mendengar","Melihat","Berjalan","Makan"],c:1},
+{q:"'Ani ... bola' kata tepat?",a:["makan","minum","menendang","tidur"],c:2},
+{q:"Lawan kata 'tinggi'?",a:["Rendah","Pendek","Kecil","Tipis"],c:0},
+{q:"Kata sapaan untuk guru?",a:["Hai","Bro","Pak/Bu","Kamu"],c:2},
+{q:"Kalimat berita diakhiri tanda?",a:[".","!","?",";"],c:0},
+
+{q:"Gabungan huruf disebut?",a:["Kata","Kalimat","Paragraf","Cerita"],c:0},
+{q:"Gabungan kata disebut?",a:["Huruf","Kalimat","Bunyi","Abjad"],c:1},
+{q:"Cerita pendek disebut?",a:["Puisi","Cerpen","Drama","Komik"],c:1},
+{q:"Lawan kata 'cepat'?",a:["Lambat","Kencang","Sigap","Rajin"],c:0},
+{q:"Kata 'lari' adalah kata?",a:["Benda","Kerja","Sifat","Bilangan"],c:1},
+
+{q:"Kata 'cantik' adalah kata?",a:["Kerja","Benda","Sifat","Bilangan"],c:2},
+{q:"Kata 'dua' termasuk?",a:["Kerja","Bilangan","Sifat","Benda"],c:1},
+{q:"'Saya minum ...' yang tepat?",a:["batu","air","tanah","kursi"],c:1},
+{q:"Buku dibaca dengan?",a:["Telinga","Hidung","Mata","Tangan"],c:2},
+{q:"Kita menulis dengan?",a:["Kaki","Tangan","Mulut","Mata"],c:1},
+
+{q:"Huruf vokal ada?",a:["3","4","5","6"],c:2},
+{q:"Huruf vokal adalah?",a:["A I U E O","B C D E F","K L M N O","P Q R S T"],c:0},
+{q:"Lawan kata 'terang'?",a:["Gelap","Cerah","Bersih","Putih"],c:0},
+{q:"Lawan kata 'rajin'?",a:["Malas","Baik","Cepat","Pintar"],c:0},
+{q:"Kalimat dimulai huruf?",a:["Kecil","Besar","Angka","Simbol"],c:1},
+
+{q:"Nama orang diawali huruf?",a:["Kecil","Besar","Angka","Simbol"],c:1},
+{q:"Tanda koma adalah?",a:[".","?","!"," ,"],c:3},
+{q:"Tanda titik adalah?",a:[".","?","!"," ,"],c:0},
+{q:"Kata 'makan' termasuk?",a:["Kerja","Benda","Sifat","Bilangan"],c:0},
+{q:"Kata 'meja' termasuk?",a:["Kerja","Benda","Sifat","Bilangan"],c:1},
+
+{q:"Lawan kata 'dekat'?",a:["Jauh","Hampir","Samping","Pinggir"],c:0},
+{q:"Lawan kata 'maju'?",a:["Mundur","Naik","Jalan","Datang"],c:0},
+{q:"Kata untuk hewan peliharaan?",a:["Batu","Kucing","Air","Meja"],c:1},
+{q:"Kalimat 'Ibu memasak di dapur' termasuk?",a:["Tanya","Perintah","Berita","Larangan"],c:2},
+{q:"Kata 'indah' berarti?",a:["Jelek","Bagus","Buruk","Kotor"],c:1},
+
+{q:"Lawan kata 'kotor'?",a:["Bersih","Jorok","Hitam","Basah"],c:0},
+{q:"'Adik ... susu' kata tepat?",a:["makan","minum","lari","tidur"],c:1},
+{q:"Kata 'bola' termasuk?",a:["Benda","Kerja","Sifat","Bilangan"],c:0},
+{q:"Kita berbicara dengan?",a:["Mulut","Hidung","Telinga","Kaki"],c:0},
+{q:"Kita mendengar dengan?",a:["Mata","Mulut","Telinga","Tangan"],c:2},
+
+{q:"Puisi biasanya terdiri dari?",a:["Baris","Angka","Tabel","Gambar"],c:0},
+{q:"Cerita memiliki?",a:["Tokoh","Angka","Rumus","Tabel"],c:0},
+{q:"Orang yang menulis disebut?",a:["Penulis","Pelukis","Petani","Guru"],c:0},
+{q:"Membaca  kita?",a:["Pintar","Lapar","Mengantuk","Lelah"],c:0},
+{q:"Belajar bahasa untuk?",a:["Main","Komunikasi","Tidur","Diam"],c:1}
+],
+
+"ips":[{q:"Indonesia adalah negara di benua?",a:["Asia","Eropa","Afrika","Australia"],c:0},
+{q:"Ibu kota Indonesia?",a:["Bandung","Jakarta","Surabaya","Medan"],c:1},
+{q:"Indonesia merdeka tahun?",a:["1944","1945","1946","1947"],c:1},
+{q:"Presiden adalah pemimpin?",a:["Sekolah","Negara","Desa","Kelas"],c:1},
+{q:"Lambang negara Indonesia?",a:["Garuda","Harimau","Elang","Singa"],c:0},
+
+{q:"Bendera Indonesia berwarna?",a:["Merah Putih","Biru Putih","Hijau Putih","Merah Biru"],c:0},
+{q:"Hari kemerdekaan Indonesia?",a:["17 Agustus","10 November","1 Juni","21 April"],c:0},
+{q:"Rumah adat berasal dari?",a:["Daerah","Negara lain","Sekolah","Kota"],c:0},
+{q:"Pahlawan adalah orang yang?",a:["Jahat","Berjasa","Malas","Takut"],c:1},
+{q:"Contoh pahlawan nasional?",a:["RA Kartini","Upin","Naruto","Doraemon"],c:0},
+
+{q:"Alat transportasi di darat?",a:["Kapal","Mobil","Pesawat","Perahu"],c:1},
+{q:"Alat transportasi di air?",a:["Mobil","Motor","Kapal","Kereta"],c:2},
+{q:"Alat transportasi di udara?",a:["Kapal","Mobil","Pesawat","Sepeda"],c:2},
+{q:"Tempat jual beli?",a:["Sekolah","Pasar","Rumah sakit","Kantor"],c:1},
+{q:"Orang yang menjual barang?",a:["Pembeli","Penjual","Guru","Dokter"],c:1},
+
+{q:"Orang yang membeli barang?",a:["Penjual","Pembeli","Petani","Guru"],c:1},
+{q:"Uang untuk membeli disebut?",a:["Harga","Diskon","Belanja","Bayar"],c:0},
+{q:"Pekerjaan menanam padi?",a:["Nelayan","Petani","Guru","Dokter"],c:1},
+{q:"Pekerjaan menangkap ikan?",a:["Petani","Nelayan","Guru","Polisi"],c:1},
+{q:"Pekerjaan mengajar?",a:["Dokter","Guru","Pilot","Petani"],c:1},
+
+{q:"Sekolah adalah tempat?",a:["Bermain","Belajar","Belanja","Tidur"],c:1},
+{q:"Rumah sakit tempat?",a:["Belajar","Berobat","Belanja","Bermain"],c:1},
+{q:"Polisi bertugas menjaga?",a:["Kebersihan","Keamanan","Makanan","Uang"],c:1},
+{q:"Pemadam memadamkan?",a:["Air","Api","Angin","Asap"],c:1},
+{q:"Indonesia terdiri dari banyak?",a:["Pulau","Gunung saja","Danau saja","Kota saja"],c:0},
+
+{q:"Contoh pulau di Indonesia?",a:["Jawa","Tokyo","London","Seoul"],c:0},
+{q:"Gunung dan pantai termasuk?",a:["Kenampakan alam","Gedung","Jalan","Rumah"],c:0},
+{q:"Sawah biasanya di?",a:["Kota","Desa","Laut","Gunung"],c:1},
+{q:"Nelayan bekerja di?",a:["Gunung","Laut","Sawah","Sekolah"],c:1},
+{q:"Petani bekerja di?",a:["Laut","Sawah","Bandara","Pasar"],c:1},
+
+{q:"Hari setelah Senin?",a:["Selasa","Rabu","Kamis","Jumat"],c:0},
+{q:"Bulan setelah Januari?",a:["Februari","Maret","April","Mei"],c:0},
+{q:"1 tahun ada?",a:["10 bulan","11 bulan","12 bulan","13 bulan"],c:2},
+{q:"Pagi hari matahari di?",a:["Barat","Timur","Utara","Selatan"],c:1},
+{q:"Matahari terbenam di?",a:["Timur","Barat","Utara","Selatan"],c:1},
+
+{q:"Tetangga adalah orang yang?",a:["Jauh","Dekat rumah","Di sekolah","Di pasar"],c:1},
+{q:"Kita harus hidup?",a:["Bertengkar","Rukun","Sendiri","Marah"],c:1},
+{q:"Menolong teman adalah?",a:["Buruk","Baik","Salah","Nakalan"],c:1},
+{q:"Membuang sampah sembarangan itu?",a:["Baik","Buruk","Hebat","Biasa"],c:1},
+{q:"Kerja bakti membuat lingkungan?",a:["Kotor","Bersih","Rusak","Berantakan"],c:1},
+
+{q:"Contoh kebutuhan pokok?",a:["Mainan","Makanan","Perhiasan","Game"],c:1},
+{q:"Pakaian dipakai untuk?",a:["Makan","Menutup tubuh","Tidur","Main"],c:1},
+{q:"Rumah untuk tempat?",a:["Belajar","Tinggal","Belanja","Main"],c:1},
+{q:"Uang didapat dari?",a:["Bekerja","Tidur","Main","Diam"],c:0},
+{q:"Menabung di?",a:["Bank","Pasar","Sekolah","Rumah teman"],c:0},
+
+{q:"Indonesia negara?",a:["Kerajaan","Republik","Perusahaan","Desa"],c:1},
+{q:"Pemimpin provinsi?",a:["Presiden","Gubernur","Kepala sekolah","Lurah"],c:1},
+{q:"Pemimpin kota?",a:["Bupati/Wali kota","Presiden","Guru","Polisi"],c:0},
+{q:"Pemimpin desa?",a:["Presiden","Kepala desa","Gubernur","Guru"],c:1},
+{q:"Kita harus patuh pada?",a:["Aturan","Mainan","Teman","Game"],c:0}
+],
+
+"bahasa inggris":[{q:"'Cat' artinya?",a:["Kucing","Anjing","Burung","Ikan"],c:0},
+{q:"'Dog' artinya?",a:["Kucing","Anjing","Sapi","Kuda"],c:1},
+{q:"'Book' artinya?",a:["Meja","Buku","Pulpen","Tas"],c:1},
+{q:"'Water' artinya?",a:["Api","Air","Tanah","Udara"],c:1},
+{q:"'Chair' artinya?",a:["Meja","Kursi","Lemari","Pintu"],c:1},
+
+{q:"'Red' artinya?",a:["Merah","Biru","Kuning","Hijau"],c:0},
+{q:"'Blue' artinya?",a:["Merah","Biru","Hitam","Putih"],c:1},
+{q:"'Green' artinya?",a:["Hijau","Merah","Ungu","Pink"],c:0},
+{q:"'One' artinya?",a:["Satu","Dua","Tiga","Empat"],c:0},
+{q:"'Two' artinya?",a:["Satu","Dua","Tiga","Empat"],c:1},
+
+{q:"'Three' artinya?",a:["Tiga","Empat","Lima","Enam"],c:0},
+{q:"'Mother' artinya?",a:["Ayah","Ibu","Kakak","Adik"],c:1},
+{q:"'Father' artinya?",a:["Ibu","Paman","Ayah","Kakek"],c:2},
+{q:"'Brother' artinya?",a:["Saudara laki-laki","Saudara perempuan","Ayah","Ibu"],c:0},
+{q:"'Sister' artinya?",a:["Kakak laki-laki","Adik laki-laki","Saudara perempuan","Ibu"],c:2},
+
+{q:"'Teacher' artinya?",a:["Dokter","Guru","Petani","Polisi"],c:1},
+{q:"'Student' artinya?",a:["Guru","Murid","Dokter","Teman"],c:1},
+{q:"'School' artinya?",a:["Rumah","Sekolah","Pasar","Kantor"],c:1},
+{q:"'Table' artinya?",a:["Kursi","Meja","Lemari","Pintu"],c:1},
+{q:"'Bag' artinya?",a:["Tas","Sepatu","Buku","Topi"],c:0},
+
+{q:"'Eat' artinya?",a:["Minum","Makan","Tidur","Lari"],c:1},
+{q:"'Drink' artinya?",a:["Makan","Minum","Tidur","Duduk"],c:1},
+{q:"'Run' artinya?",a:["Jalan","Lari","Duduk","Tidur"],c:1},
+{q:"'Sleep' artinya?",a:["Tidur","Makan","Minum","Lari"],c:0},
+{q:"'Sun' artinya?",a:["Bulan","Bintang","Matahari","Awan"],c:2},
+
+{q:"'Moon' artinya?",a:["Bulan","Bintang","Matahari","Langit"],c:0},
+{q:"'Star' artinya?",a:["Langit","Bintang","Bulan","Awan"],c:1},
+{q:"'Fish' artinya?",a:["Ayam","Ikan","Kucing","Sapi"],c:1},
+{q:"'Bird' artinya?",a:["Burung","Ayam","Bebek","Ikan"],c:0},
+{q:"'Cow' artinya?",a:["Kambing","Sapi","Kuda","Kerbau"],c:1},
+
+{q:"'Goat' artinya?",a:["Sapi","Kuda","Kambing","Ayam"],c:2},
+{q:"'House' artinya?",a:["Rumah","Sekolah","Kantor","Toko"],c:0},
+{q:"'Car' artinya?",a:["Motor","Mobil","Sepeda","Bus"],c:1},
+{q:"'Bicycle' artinya?",a:["Motor","Mobil","Sepeda","Bus"],c:2},
+{q:"'Happy' artinya?",a:["Sedih","Marah","Senang","Takut"],c:2},
+
+{q:"'Sad' artinya?",a:["Senang","Sedih","Marah","Takut"],c:1},
+{q:"'Big' artinya?",a:["Kecil","Besar","Panjang","Pendek"],c:1},
+{q:"'Small' artinya?",a:["Besar","Kecil","Tinggi","Pendek"],c:1},
+{q:"'Hot' artinya?",a:["Panas","Dingin","Hangat","Sejuk"],c:0},
+{q:"'Cold' artinya?",a:["Panas","Dingin","Hangat","Sejuk"],c:1},
+
+{q:"'Yes' artinya?",a:["Tidak","Ya","Mungkin","Halo"],c:1},
+{q:"'No' artinya?",a:["Ya","Tidak","Halo","Dadah"],c:1},
+{q:"'Hello' artinya?",a:["Selamat tinggal","Halo","Terima kasih","Maaf"],c:1},
+{q:"'Thank you' artinya?",a:["Maaf","Tolong","Terima kasih","Halo"],c:2},
+{q:"'Sorry' artinya?",a:["Terima kasih","Maaf","Halo","Tolong"],c:1},
+
+{q:"'Please' artinya?",a:["Maaf","Tolong","Terima kasih","Halo"],c:1},
+{q:"'Friend' artinya?",a:["Guru","Teman","Saudara","Tetangga"],c:1},
+{q:"'Ball' artinya?",a:["Bola","Buku","Tas","Sepatu"],c:0},
+{q:"'Apple' artinya?",a:["Jeruk","Apel","Mangga","Anggur"],c:1},
+{q:"'Banana' artinya?",a:["Apel","Jeruk","Pisang","Mangga"],c:2}
+],
+
+"ppkn":[{q:"Lambang negara Indonesia adalah?",a:["Harimau","Garuda","Singa","Elang"],c:1},
+{q:"Bunyi sila pertama Pancasila?",a:["Kemanusiaan adil","Ketuhanan Yang Maha Esa","Persatuan Indonesia","Keadilan sosial"],c:1},
+{q:"Bendera Indonesia berwarna?",a:["Merah Putih","Biru Putih","Hijau Putih","Kuning Putih"],c:0},
+{q:"Ibu kota Indonesia adalah?",a:["Bandung","Jakarta","Surabaya","Medan"],c:1},
+{q:"Hari kemerdekaan Indonesia?",a:["10 Nov","17 Agustus","21 April","1 Juni"],c:1},
+
+{q:"Kita harus hormat kepada?",a:["Teman","Orang tua","Mainan","Hewan"],c:1},
+{q:"Contoh sikap jujur?",a:["Bohong","Mengambil tanpa izin","Mengatakan apa adanya","Curang"],c:2},
+{q:"Menolong teman adalah sikap?",a:["Buruk","Baik","Jahat","Salah"],c:1},
+{q:"Sila ke-2 Pancasila adalah?",a:["Persatuan","Kemanusiaan","Kerakyatan","Keadilan"],c:1},
+{q:"Simbol sila pertama?",a:["Bintang","Rantai","Pohon","Padi"],c:0},
+
+{q:"Aturan di sekolah harus?",a:["Dilanggar","Dipatuhi","Dilupakan","Dihapus"],c:1},
+{q:"Membersihkan kelas tugas?",a:["Guru","Ketua kelas","Semua siswa","Penjaga"],c:2},
+{q:"Musyawarah untuk?",a:["Bertengkar","Mencari menang","Mencapai mufakat","Main"],c:2},
+{q:"Contoh hidup rukun?",a:["Bertengkar","Berbagi","Marah","Iri"],c:1},
+{q:"Gotong royong artinya?",a:["Sendiri","Bersama-sama","Diam","Malas"],c:1},
+
+{q:"Kita harus sayang pada?",a:["Teman","Keluarga","Semua orang","Semua benar"],c:3},
+{q:"Hak anak di rumah?",a:["Dimarahi","Belajar","Dihukum","Diam"],c:1},
+{q:"Kewajiban anak di rumah?",a:["Belajar","Bermain terus","Tidur","Menonton"],c:0},
+{q:"Menghormati guru adalah sikap?",a:["Buruk","Baik","Jahat","Salah"],c:1},
+{q:"Sila ke-3 berbunyi?",a:["Persatuan Indonesia","Kemanusiaan","Ketuhanan","Keadilan"],c:0},
+
+{q:"Simbol sila ke-3?",a:["Bintang","Pohon beringin","Rantai","Padi"],c:1},
+{q:"Contoh disiplin?",a:["Datang terlambat","Tepat waktu","Malas","Bolos"],c:1},
+{q:"Membuang sampah sembarangan itu?",a:["Baik","Buruk","Hebat","Biasa"],c:1},
+{q:"Menghargai perbedaan membuat kita?",a:["Rukun","Bertengkar","Sedih","Marah"],c:0},
+{q:"Semboyan negara Indonesia?",a:["Bersatu kita teguh","Bhinneka Tunggal Ika","Merdeka","Indonesia jaya"],c:1},
+
+{q:"Arti Bhinneka Tunggal Ika?",a:["Berbeda tapi satu","Bersama","Sendiri","Kuat"],c:0},
+{q:"Meminta izin sebelum meminjam adalah?",a:["Sopan","Kasih","Marah","Biasa"],c:0},
+{q:"Jika salah kita harus?",a:["Lari","Diam","Minta maaf","Marah"],c:2},
+{q:"Berdoa sebelum belajar adalah sikap?",a:["Baik","Buruk","Biasa","Salah"],c:0},
+{q:"Sila ke-4 tentang?",a:["Keadilan","Kerakyatan","Persatuan","Kemanusiaan"],c:1},
+
+{q:"Simbol sila ke-4?",a:["Kepala banteng","Padi","Bintang","Rantai"],c:0},
+{q:"Sila ke-5 berbunyi?",a:["Keadilan sosial","Persatuan","Kerakyatan","Ketuhanan"],c:0},
+{q:"Simbol sila ke-5?",a:["Padi dan kapas","Bintang","Pohon","Rantai"],c:0},
+{q:"Mengantre adalah sikap?",a:["Disiplin","Malas","Buruk","Jahat"],c:0},
+{q:"Berbagi dengan teman adalah?",a:["Buruk","Baik","Salah","Aneh"],c:1},
+
+{q:"Cinta tanah air artinya?",a:["Benci negara","Sayang negara","Diam","Pergi"],c:1},
+{q:"Mengikuti upacara bendera sikap?",a:["Cinta tanah air","Malas","Takut","Biasa"],c:0},
+{q:"Bahasa persatuan Indonesia?",a:["Jawa","Sunda","Indonesia","Inggris"],c:2},
+{q:"Mematuhi aturan lalu lintas adalah?",a:["Baik","Buruk","Salah","Biasa"],c:0},
+{q:"Jika teman berbeda agama kita harus?",a:["Menghargai","Mengejek","Marah","Diam"],c:0},
+
+{q:"Kerja bakti membuat lingkungan?",a:["Kotor","Bersih","Rusak","Berantakan"],c:1},
+{q:"Tidak menyontek adalah sikap?",a:["Jujur","Malas","Takut","Biasa"],c:0},
+{q:"Menghormati teman berbeda suku adalah?",a:["Baik","Buruk","Aneh","Salah"],c:0},
+{q:"Rajin belajar adalah kewajiban?",a:["Guru","Siswa","Orang tua","Polisi"],c:1},
+{q:"Menjaga kebersihan kelas tugas?",a:["Guru","Semua siswa","Ketua kelas","Penjaga"],c:1},
+
+{q:"Bertengkar membuat kita?",a:["Rukun","Damai","Tidak rukun","Senang"],c:2},
+{q:"Bermain bersama teman itu?",a:["Baik","Buruk","Salah","Aneh"],c:0},
+{q:"Mengucap terima kasih adalah?",a:["Sopan","Kasih","Marah","Biasa"],c:0},
+{q:"Datang tepat waktu sikap?",a:["Disiplin","Malas","Buruk","Salah"],c:0},
+{q:"Menaati aturan membuat hidup?",a:["Kacau","Tertib","Sulit","Sedih"],c:1}
+],
+
+"fiqih":[{q:"Islam memiliki rukun Islam berjumlah?",a:["3","4","5","6"],c:2},
+{q:"Rukun Islam pertama?",a:["Shalat","Zakat","Syahadat","Puasa"],c:2},
+{q:"Shalat wajib sehari semalam?",a:["3","4","5","6"],c:2},
+{q:"Shalat Subuh jumlah rakaat?",a:["2","3","4","5"],c:0},
+{q:"Shalat Maghrib jumlah rakaat?",a:["2","3","4","5"],c:1},
+
+{q:"Sebelum shalat kita harus?",a:["Makan","Wudhu","Tidur","Main"],c:1},
+{q:"Air untuk wudhu harus?",a:["Kotor","Suci","Panas","Dingin"],c:1},
+{q:"Menghadap kiblat saat?",a:["Tidur","Makan","Shalat","Main"],c:2},
+{q:"Puasa Ramadan dilakukan pada bulan?",a:["Syawal","Ramadan","Rajab","Muharram"],c:1},
+{q:"Zakat artinya?",a:["Sedekah wajib","Tidur","Belajar","Main"],c:0},
+
+{q:"Orang shalat harus?",a:["Bersih","Kotor","Marah","Lari"],c:0},
+{q:"Tempat shalat harus?",a:["Kotor","Bersih","Gelap","Sempit"],c:1},
+{q:"Azan adalah panggilan untuk?",a:["Makan","Tidur","Shalat","Main"],c:2},
+{q:"Iqamah dibaca sebelum?",a:["Tidur","Belajar","Shalat","Makan"],c:2},
+{q:"Sujud dilakukan saat?",a:["Shalat","Main","Makan","Tidur"],c:0},
+
+{q:"Doa sebelum makan dibaca agar?",a:["Sehat","Kenyang","Berkah","Cepat"],c:2},
+{q:"Makan pakai tangan?",a:["Kiri","Kanan","Bebas","Dua-duanya"],c:1},
+{q:"Masjid adalah tempat?",a:["Main","Belajar","Shalat","Tidur"],c:2},
+{q:"Al-Qur'an adalah kitab suci?",a:["Islam","Kristen","Hindu","Budha"],c:0},
+{q:"Nabi terakhir adalah?",a:["Nuh","Isa","Muhammad","Ibrahim"],c:2},
+
+{q:"Puasa artinya menahan?",a:["Makan minum","Tidur","Main","Belajar"],c:0},
+{q:"Orang sakit boleh?",a:["Puasa","Tidak puasa","Main","Lari"],c:1},
+{q:"Shalat Jumat wajib bagi?",a:["Perempuan","Laki-laki","Anak kecil","Semua"],c:1},
+{q:"Sedekah itu?",a:["Baik","Buruk","Salah","Aneh"],c:0},
+{q:"Haji dilakukan di?",a:["Madinah","Mekkah","Jakarta","Mesir"],c:1},
+
+{q:"Pakaian shalat harus?",a:["Kotor","Suci","Robek","Basah"],c:1},
+{q:"Najis artinya?",a:["Suci","Kotor","Bersih","Wangi"],c:1},
+{q:"Membersihkan najis dengan?",a:["Air","Api","Angin","Tanah"],c:0},
+{q:"Tayamum pakai?",a:["Air","Tanah","Minyak","Sabun"],c:1},
+{q:"Tayamum saat tidak ada?",a:["Makanan","Air","Baju","Tempat"],c:1},
+
+{q:"Rakaat adalah hitungan dalam?",a:["Puasa","Shalat","Zakat","Haji"],c:1},
+{q:"Takbir awal shalat disebut?",a:["Takbiratul ihram","Doa","Sujud","Salam"],c:0},
+{q:"Salam di akhir shalat menoleh ke?",a:["Depan","Kanan kiri","Atas","Bawah"],c:1},
+{q:"Doa adalah?",a:["Permintaan kepada Allah","Nyanyian","Cerita","Main"],c:0},
+{q:"Berdoa sebaiknya dengan?",a:["Sombong","Ikhlas","Marah","Keras"],c:1},
+
+{q:"Wudhu membasuh wajah sebanyak?",a:["1","2","3","4"],c:2},
+{q:"Puasa batal jika?",a:["Tidur","Makan minum","Diam","Belajar"],c:1},
+{q:"Zakat fitrah dibayar saat?",a:["Ramadan","Idul Fitri","Idul Adha","Maulid"],c:1},
+{q:"Shalat dilakukan menghadap?",a:["Rumah","Kiblat","Sekolah","Masjid"],c:1},
+{q:"Kiblat umat Islam ke?",a:["Ka'bah","Gunung","Laut","Langit"],c:0},
+
+{q:"Al-Qur'an diturunkan pada Nabi?",a:["Isa","Muhammad","Musa","Nuh"],c:1},
+{q:"Malaikat mencatat amal baik dan buruk bernama?",a:["Jibril","Ridwan","Raqib Atid","Israfil"],c:2},
+{q:"Idul Fitri setelah bulan?",a:["Syawal","Ramadan","Rajab","Muharram"],c:1},
+{q:"Idul Adha identik dengan?",a:["Puasa","Kurban","Zakat","Shalat"],c:1},
+{q:"Kurban biasanya hewan?",a:["Kucing","Kambing","Ayam","Ikan"],c:1},
+
+{q:"Masuk masjid dahulukan kaki?",a:["Kiri","Kanan","Bebas","Lompat"],c:1},
+{q:"Keluar masjid dahulukan kaki?",a:["Kanan","Kiri","Bebas","Lompat"],c:1},
+{q:"Doa sebelum tidur dibaca agar?",a:["Kuat","Berkah","Cepat","Hebat"],c:1},
+{q:"Islam mengajarkan hidup?",a:["Jahat","Baik","Malas","Marah"],c:1}
+],
+
+"aqidah":[{q:"Allah itu Maha?",a:["Lemah","Kuat","Tidur","Lupa"],c:1},
+{q:"Allah Maha Melihat disebut?",a:["Al-Bashir","Ar-Rahman","Al-Malik","Al-Azim"],c:0},
+{q:"Allah Maha Pengasih disebut?",a:["Al-Malik","Ar-Rahman","Al-Jabbar","Al-Quddus"],c:1},
+{q:"Kitab suci umat Islam?",a:["Injil","Taurat","Al-Qur'an","Zabur"],c:2},
+{q:"Nabi terakhir adalah?",a:["Isa","Musa","Muhammad","Nuh"],c:2},
+
+{q:"Jumlah rukun iman?",a:["4","5","6","7"],c:2},
+{q:"Rukun iman pertama?",a:["Kitab","Malaikat","Allah","Rasul"],c:2},
+{q:"Percaya kepada malaikat termasuk rukun iman ke?",a:["1","2","3","4"],c:1},
+{q:"Malaikat diciptakan dari?",a:["Api","Tanah","Cahaya","Air"],c:2},
+{q:"Manusia diciptakan dari?",a:["Cahaya","Api","Tanah","Angin"],c:2},
+
+{q:"Malaikat Jibril bertugas?",a:["Mencabut nyawa","Menyampaikan wahyu","Meniup sangkakala","Mencatat amal"],c:1},
+{q:"Malaikat Mikail bertugas?",a:["Rezeki","Wahyu","Kematian","Surga"],c:0},
+{q:"Malaikat Israfil bertugas?",a:["Wahyu","Rezeki","Sangkakala","Maut"],c:2},
+{q:"Malaikat Izrail bertugas?",a:["Wahyu","Rezeki","Mencabut nyawa","Surga"],c:2},
+{q:"Malaikat Raqib mencatat?",a:["Dosa","Amal baik","Rezeki","Hujan"],c:1},
+
+{q:"Allah Maha Esa artinya?",a:["Banyak","Satu","Dua","Tiga"],c:1},
+{q:"Allah tidak pernah?",a:["Melihat","Tidur","Mendengar","Mengetahui"],c:1},
+{q:"Allah Maha Mengetahui disebut?",a:["Al-'Alim","Al-Malik","Al-Qadir","As-Salam"],c:0},
+{q:"Beriman artinya?",a:["Percaya","Ragu","Takut","Diam"],c:0},
+{q:"Orang beriman kepada Allah disebut?",a:["Muslim","Kafir","Munafik","Jahat"],c:0},
+
+{q:"Surga adalah tempat?",a:["Orang jahat","Orang baik","Hewan","Semua orang"],c:1},
+{q:"Neraka adalah tempat?",a:["Orang taat","Orang durhaka","Malaikat","Nabi"],c:1},
+{q:"Kitab Taurat diturunkan kepada Nabi?",a:["Isa","Muhammad","Musa","Nuh"],c:2},
+{q:"Kitab Injil kepada Nabi?",a:["Isa","Musa","Daud","Ibrahim"],c:0},
+{q:"Kitab Zabur kepada Nabi?",a:["Daud","Isa","Musa","Muhammad"],c:0},
+
+{q:"Rasul adalah manusia pilihan yang?",a:["Kaya","Menerima wahyu","Kuat","Pintar"],c:1},
+{q:"Jumlah rasul wajib diketahui?",a:["10","15","25","30"],c:2},
+{q:"Nabi pertama adalah?",a:["Adam","Nuh","Ibrahim","Musa"],c:0},
+{q:"Hari kiamat adalah hari?",a:["Libur","Akhir zaman","Senang","Main"],c:1},
+{q:"Percaya hari kiamat rukun iman ke?",a:["4","5","6","3"],c:1},
+
+{q:"Takdir disebut juga?",a:["Qadha dan qadar","Rezeki","Nasib","Umur"],c:0},
+{q:"Percaya takdir rukun iman ke?",a:["4","5","6","3"],c:2},
+{q:"Allah Maha Kuasa disebut?",a:["Al-Qadir","Al-Azim","As-Sami'","Al-Bashir"],c:0},
+{q:"Allah Maha Mendengar disebut?",a:["Al-Bashir","As-Sami'","Al-Latif","Ar-Razzaq"],c:1},
+{q:"Berdoa hanya kepada?",a:["Manusia","Malaikat","Allah","Nabi"],c:2},
+
+{q:"Syirik artinya?",a:["Taat","Menyekutukan Allah","Beriman","Baik"],c:1},
+{q:"Islam melarang kita?",a:["Berdoa","Syirik","Belajar","Sedekah"],c:1},
+{q:"Orang yang tidak percaya Allah disebut?",a:["Muslim","Mukmin","Kafir","Shalih"],c:2},
+{q:"Allah menciptakan alam semesta?",a:["Benar","Salah","Mungkin","Tidak tahu"],c:0},
+{q:"Allah Maha Pencipta disebut?",a:["Al-Khaliq","Ar-Rahman","Al-Malik","Al-Quddus"],c:0},
+
+{q:"Allah Maha Suci disebut?",a:["Al-Quddus","Al-Azim","Al-Malik","Al-Hakim"],c:0},
+{q:"Kita harus percaya kepada?",a:["Allah","Manusia","Hewan","Benda"],c:0},
+{q:"Iman membuat hati?",a:["Gelisah","Tenang","Marah","Takut"],c:1},
+{q:"Allah selalu?",a:["Lupa","Tidur","Mengawasi","Diam"],c:2},
+{q:"Allah tempat bergantung?",a:["Benar","Salah","Tidak","Ragu"],c:0},
+
+{q:"Beriman kepada rasul artinya?",a:["Percaya rasul","Ragu","Takut","Diam"],c:0},
+{q:"Allah Maha Adil?",a:["Benar","Salah","Kadang","Tidak"],c:0},
+{q:"Kita harus taat kepada?",a:["Allah dan Rasul","Teman","Hewan","Mainan"],c:0},
+{q:"Iman membuat kita jadi?",a:["Baik","Jahat","Malas","Marah"],c:0},
+{q:"Orang beriman disayang?",a:["Manusia","Allah","Teman","Guru"],c:1}
+],
+
+"quran hadits":[{q:"Kitab suci umat Islam adalah?",a:["Injil","Taurat","Al-Qur'an","Zabur"],c:2},
+{q:"Al-Qur'an diturunkan kepada Nabi?",a:["Musa","Isa","Muhammad","Nuh"],c:2},
+{q:"Malaikat yang menyampaikan wahyu?",a:["Mikail","Jibril","Israfil","Izrail"],c:1},
+{q:"Bahasa Al-Qur'an adalah?",a:["Indonesia","Arab","Inggris","Turki"],c:1},
+{q:"Membaca Al-Qur'an mendapat?",a:["Dosa","Pahala","Uang","Nilai"],c:1},
+
+{q:"Surat pertama dalam Al-Qur'an?",a:["Al-Ikhlas","Al-Fatihah","An-Nas","Al-Kautsar"],c:1},
+{q:"Surat terakhir dalam Al-Qur'an?",a:["Al-Falaq","An-Nas","Al-Ikhlas","Al-Lahab"],c:1},
+{q:"Al-Qur'an adalah pedoman?",a:["Hidup","Main","Tidur","Belajar"],c:0},
+{q:"Orang yang membaca Al-Qur'an harus?",a:["Bercanda","Suci","Marah","Lari"],c:1},
+{q:"Sebelum membaca Qur'an sebaiknya?",a:["Makan","Wudhu","Tidur","Main"],c:1},
+
+{q:"Hadits adalah perkataan?",a:["Sahabat","Ulama","Nabi Muhammad","Guru"],c:2},
+{q:"Hadits menjadi sumber hukum?",a:["Islam","Adat","Negara","Sekolah"],c:0},
+{q:"Surat Al-Ikhlas berisi tentang?",a:["Kisah","Tauhid","Hukum","Doa"],c:1},
+{q:"Al-Qur'an diturunkan pada bulan?",a:["Syawal","Ramadan","Rajab","Muharram"],c:1},
+{q:"Malam turunnya Qur'an disebut?",a:["Lailatul Qadr","Idul Fitri","Maulid","Isra Mi'raj"],c:0},
+
+{q:"Jumlah juz Al-Qur'an?",a:["20","25","30","40"],c:2},
+{q:"Tempat turun pertama Qur'an?",a:["Madinah","Gua Hira","Mekkah","Masjid"],c:1},
+{q:"Membaca Qur'an dengan baik disebut?",a:["Tilawah","Tidur","Nyanyi","Main"],c:0},
+{q:"Al-Qur'an memberi petunjuk ke jalan?",a:["Salah","Lurus","Sulit","Gelap"],c:1},
+{q:"Orang yang menghafal Qur'an disebut?",a:["Hafiz","Qari","Ustaz","Guru"],c:0},
+
+{q:"Surat Al-Fatihah disebut juga?",a:["Ummul Kitab","An-Nas","Al-Ikhlas","Yasin"],c:0},
+{q:"Basmalah dibaca saat?",a:["Mulai kebaikan","Marah","Main","Tidur"],c:0},
+{q:"Al-Qur'an dijaga oleh?",a:["Manusia","Malaikat","Allah","Nabi"],c:2},
+{q:"Hadits mengajarkan kita untuk?",a:["Malas","Baik akhlak","Marah","Bohong"],c:1},
+{q:"Contoh akhlak baik?",a:["Jujur","Bohong","Iri","Marah"],c:0},
+
+{q:"Surat pendek ada di juz?",a:["1","10","30","15"],c:2},
+{q:"Membaca Qur'an sebaiknya dengan?",a:["Bercanda","Tartil","Cepat","Teriak"],c:1},
+{q:"Al-Qur'an sebagai rahmat bagi?",a:["Muslim","Alam semesta","Anak-anak","Orang tua"],c:1},
+{q:"Hadits diriwayatkan oleh?",a:["Sahabat","Raja","Guru","Teman"],c:0},
+{q:"Nabi memberi contoh lewat?",a:["Hadits","Cerita","Game","Nyanyian"],c:0},
+
+{q:"Surat Al-Kautsar tentang?",a:["Nikmat Allah","Perang","Hukum","Kisah"],c:0},
+{q:"Surat An-Nas memohon perlindungan dari?",a:["Manusia","Setan","Hewan","Api"],c:1},
+{q:"Surat Al-Falaq memohon perlindungan kepada?",a:["Manusia","Allah","Malaikat","Guru"],c:1},
+{q:"Orang belajar Qur'an mendapat?",a:["Dosa","Pahala","Uang","Mainan"],c:1},
+{q:"Qur'an dibaca saat shalat pada?",a:["Berdiri","Duduk","Tidur","Main"],c:0},
+
+{q:"Hadits tentang kebersihan bagian dari?",a:["Iman","Main","Adat","Hobi"],c:0},
+{q:"Islam mengajarkan berkata?",a:["Kasar","Baik","Keras","Kotor"],c:1},
+{q:"Al-Qur'an adalah mukjizat Nabi?",a:["Isa","Musa","Muhammad","Nuh"],c:2},
+{q:"Mendengarkan Qur'an harus?",a:["Ribut","Tenang","Lari","Tidur"],c:1},
+{q:"Adab membaca Qur'an?",a:["Sopan","Bercanda","Marah","Main"],c:0},
+
+{q:"Surat Yasin sering dibaca saat?",a:["Tidur","Pengajian","Main","Belanja"],c:1},
+{q:"Qur'an memberi kabar gembira bagi?",a:["Orang baik","Orang malas","Pendusta","Pencuri"],c:0},
+{q:"Hadits mengajarkan hormat kepada?",a:["Orang tua","Teman saja","Hewan","Mainan"],c:0},
+{q:"Qur'an ditulis dalam bentuk?",a:["Mushaf","Buku biasa","Majalah","Koran"],c:0},
+{q:"Setiap huruf Qur'an bernilai?",a:["1 pahala","10 pahala","100 pahala","1000 pahala"],c:1},
+
+{q:"Belajar Qur'an sejak kecil itu?",a:["Baik","Buruk","Salah","Aneh"],c:0},
+{q:"Qur'an sebagai cahaya hidup?",a:["Benar","Salah","Tidak","Ragu"],c:0},
+{q:"Hadits adalah sumber hukum ke?",a:["2","3","4","5"],c:0},
+{q:"Mencintai Qur'an adalah sikap?",a:["Baik","Buruk","Biasa","Aneh"],c:0},
+{q:"Umat Islam wajib menjaga?",a:["Al-Qur'an","Mainan","Buku","Tas"],c:0}
+],
+
+"ski":[{q:"Nabi terakhir adalah Nabi?",a:["Isa","Musa","Muhammad","Nuh"],c:2},
+{q:"Nabi Muhammad lahir di kota?",a:["Madinah","Mekkah","Thaif","Mesir"],c:1},
+{q:"Nama ibu Nabi Muhammad?",a:["Aminah","Khadijah","Aisyah","Fatimah"],c:0},
+{q:"Nama ayah Nabi Muhammad?",a:["Abdullah","Abu Thalib","Umar","Ali"],c:0},
+{q:"Nabi Muhammad lahir tahun?",a:["Gajah","Hijrah","Masehi","Perang"],c:0},
+
+{q:"Nabi Muhammad mendapat wahyu di?",a:["Masjid","Gua Hira","Rumah","Gunung"],c:1},
+{q:"Wahyu pertama turun saat usia?",a:["25","30","40","50"],c:2},
+{q:"Istri pertama Nabi?",a:["Aisyah","Khadijah","Fatimah","Hafshah"],c:1},
+{q:"Sahabat dekat Nabi?",a:["Abu Bakar","Fir'aun","Abrahah","Namrud"],c:0},
+{q:"Peristiwa hijrah ke kota?",a:["Thaif","Madinah","Mesir","Syam"],c:1},
+
+{q:"Hijrah artinya?",a:["Pindah","Diam","Perang","Main"],c:0},
+{q:"Masjid pertama di Madinah?",a:["Nabawi","Aqsa","Haram","Quba"],c:3},
+{q:"Nabi berdakwah mengajak?",a:["Main","Islam","Perang","Jalan"],c:1},
+{q:"Kitab suci Nabi Muhammad?",a:["Injil","Taurat","Qur'an","Zabur"],c:2},
+{q:"Kaum yang menentang Nabi di Mekkah?",a:["Quraisy","Ansar","Muhajirin","Muslim"],c:0},
+
+{q:"Gelar Nabi Muhammad adalah?",a:["Al-Amin","Al-Malik","Al-Aziz","Al-Qadir"],c:0},
+{q:"Al-Amin artinya?",a:["Kaya","Jujur","Kuat","Berani"],c:1},
+{q:"Perang Badar dimenangkan oleh?",a:["Muslim","Quraisy","Romawi","Persia"],c:0},
+{q:"Tahun hijrah menjadi awal kalender?",a:["Masehi","Hijriyah","Jawa","Islam"],c:1},
+{q:"Sahabat yang menjadi khalifah pertama?",a:["Umar","Utsman","Ali","Abu Bakar"],c:3},
+
+{q:"Khalifah kedua?",a:["Umar","Ali","Utsman","Abu Bakar"],c:0},
+{q:"Khalifah ketiga?",a:["Ali","Utsman","Umar","Abu Bakar"],c:1},
+{q:"Khalifah keempat?",a:["Ali","Umar","Utsman","Abu Bakar"],c:0},
+{q:"Anak Nabi yang terkenal?",a:["Fatimah","Aisyah","Maryam","Aminah"],c:0},
+{q:"Nabi wafat di kota?",a:["Mekkah","Madinah","Thaif","Syam"],c:1},
+
+{q:"Umur Nabi saat wafat?",a:["50","55","63","70"],c:2},
+{q:"Masjidil Haram ada di?",a:["Madinah","Mekkah","Mesir","Syam"],c:1},
+{q:"Ka'bah dibangun oleh Nabi?",a:["Ibrahim","Musa","Isa","Nuh"],c:0},
+{q:"Anak Nabi Ibrahim?",a:["Ismail","Musa","Isa","Yaqub"],c:0},
+{q:"Orang pertama masuk Islam dari sahabat?",a:["Abu Bakar","Umar","Ali","Utsman"],c:0},
+
+{q:"Perang Uhud terjadi di dekat?",a:["Gunung Uhud","Ka'bah","Laut","Padang"],c:0},
+{q:"Kaum Ansar adalah penduduk?",a:["Mekkah","Madinah","Thaif","Syam"],c:1},
+{q:"Kaum Muhajirin adalah muslim dari?",a:["Madinah","Mekkah","Mesir","Syam"],c:1},
+{q:"Nabi berdagang sejak kecil dengan?",a:["Pamannya","Temannya","Ayahnya","Kakeknya"],c:0},
+{q:"Kakek Nabi bernama?",a:["Abdul Muthalib","Abu Thalib","Umar","Ali"],c:0},
+
+{q:"Paman Nabi yang melindungi beliau?",a:["Abu Thalib","Hamzah","Umar","Ali"],c:0},
+{q:"Nabi dikenal jujur sejak?",a:["Dewasa","Kecil","Tua","Remaja"],c:1},
+{q:"Islam mengajarkan akhlak?",a:["Buruk","Baik","Keras","Bebas"],c:1},
+{q:"Dakwah Nabi dilakukan dengan?",a:["Kasih sayang","Marah","Paksa","Keras"],c:0},
+{q:"Perjanjian Hudaibiyah adalah?",a:["Perang","Perjanjian damai","Hijrah","Jual beli"],c:1},
+
+{q:"Kota Thaif didatangi Nabi untuk?",a:["Berdakwah","Liburan","Perang","Dagangan"],c:0},
+{q:"Isra Mi'raj adalah perjalanan?",a:["Malam","Siang","Pagi","Sore"],c:0},
+{q:"Isra Mi'raj dari Mekkah ke?",a:["Madinah","Aqsa","Thaif","Syam"],c:1},
+{q:"Mi'raj ke?",a:["Langit","Laut","Gunung","Padang"],c:0},
+{q:"Perintah shalat diterima saat?",a:["Hijrah","Isra Mi'raj","Perang","Dakwah"],c:1},
+
+{q:"Sifat Nabi harus diteladani?",a:["Buruk","Baik","Marah","Malas"],c:1},
+{q:"Nabi selalu berkata?",a:["Kasar","Jujur","Keras","Diam"],c:1},
+{q:"Umat Islam mencintai Nabi?",a:["Muhammad","Isa","Musa","Nuh"],c:0},
+{q:"Sejarah Nabi memberi kita?",a:["Teladan","Mainan","Cerita saja","Game"],c:0},
+{q:"Mengikuti Nabi membuat kita?",a:["Baik","Malas","Sedih","Takut"],c:0}
+],
+
+"b arab":[{q:"'Kitab' (كتاب) artinya?",a:["Buku","Meja","Tas","Pulpen"],c:0},
+{q:"'Qalam' (قلم) artinya?",a:["Buku","Pulpen","Meja","Tas"],c:1},
+{q:"'Bait' (بيت) artinya?",a:["Sekolah","Rumah","Masjid","Kamar"],c:1},
+{q:"'Madrasah' (مدرسة) artinya?",a:["Rumah","Sekolah","Pasar","Kantor"],c:1},
+{q:"'Masjid' (مسجد) artinya?",a:["Rumah","Sekolah","Masjid","Toko"],c:2},
+
+{q:"'Abun' (أب) artinya?",a:["Ibu","Ayah","Kakek","Paman"],c:1},
+{q:"'Ummun' (أم) artinya?",a:["Ibu","Ayah","Kakak","Adik"],c:0},
+{q:"'Akhun' (أخ) artinya?",a:["Saudara perempuan","Saudara laki-laki","Ayah","Ibu"],c:1},
+{q:"'Ukhtun' (أخت) artinya?",a:["Saudara perempuan","Saudara laki-laki","Ibu","Bibi"],c:0},
+{q:"'Shadiq' (صديق) artinya?",a:["Guru","Teman","Saudara","Tetangga"],c:1},
+
+{q:"'Ma'un' (ماء) artinya?",a:["Api","Air","Tanah","Udara"],c:1},
+{q:"'Syamsun' (شمس) artinya?",a:["Bulan","Bintang","Matahari","Langit"],c:2},
+{q:"'Qomar' (قمر) artinya?",a:["Bintang","Bulan","Langit","Awan"],c:1},
+{q:"'Najmun' (نجم) artinya?",a:["Bintang","Bulan","Matahari","Langit"],c:0},
+{q:"'Sama' (سماء) artinya?",a:["Langit","Bumi","Air","Awan"],c:0},
+
+{q:"'Ardh' (أرض) artinya?",a:["Langit","Bumi","Gunung","Tanah"],c:1},
+{q:"'Jabal' (جبل) artinya?",a:["Laut","Gunung","Sungai","Danau"],c:1},
+{q:"'Bahr' (بحر) artinya?",a:["Laut","Sungai","Danau","Air"],c:0},
+{q:"'Nahr' (نهر) artinya?",a:["Laut","Sungai","Danau","Air"],c:1},
+{q:"'Syajarah' (شجرة) artinya?",a:["Bunga","Daun","Pohon","Buah"],c:2},
+
+{q:"'Wardah' (وردة) artinya?",a:["Bunga","Pohon","Daun","Rumput"],c:0},
+{q:"'Tuffah' (تفاح) artinya?",a:["Jeruk","Apel","Mangga","Anggur"],c:1},
+{q:"'Mauz' (موز) artinya?",a:["Apel","Mangga","Pisang","Jeruk"],c:2},
+{q:"'Samak' (سمك) artinya?",a:["Ayam","Ikan","Daging","Telur"],c:1},
+{q:"'Dajajah' (دجاجة) artinya?",a:["Ayam","Bebek","Burung","Kambing"],c:0},
+
+{q:"'Hisaan' (حصان) artinya?",a:["Sapi","Kuda","Kambing","Keledai"],c:1},
+{q:"'Baqarah' (بقرة) artinya?",a:["Kuda","Sapi","Kambing","Ayam"],c:1},
+{q:"'Kalbun' (كلب) artinya?",a:["Kucing","Anjing","Kelinci","Tikus"],c:1},
+{q:"'Qittah' (قطة) artinya?",a:["Kucing","Anjing","Tikus","Kelinci"],c:0},
+{q:"'Asad' (أسد) artinya?",a:["Harimau","Singa","Kucing","Serigala"],c:1},
+
+{q:"'Yad' (يد) artinya?",a:["Kaki","Tangan","Mata","Telinga"],c:1},
+{q:"'Ain' (عين) artinya?",a:["Hidung","Mata","Telinga","Mulut"],c:1},
+{q:"'Udzun' (أذن) artinya?",a:["Mata","Mulut","Telinga","Hidung"],c:2},
+{q:"'Anf' (أنف) artinya?",a:["Mulut","Hidung","Mata","Telinga"],c:1},
+{q:"'Fam' (فم) artinya?",a:["Mulut","Hidung","Mata","Telinga"],c:0},
+
+{q:"'Rajulun' (رجل) artinya?",a:["Anak","Perempuan","Laki-laki","Orang"],c:2},
+{q:"'Imra'ah' (امرأة) artinya?",a:["Perempuan","Laki-laki","Anak","Ibu"],c:0},
+{q:"'Walad' (ولد) artinya?",a:["Anak laki-laki","Ayah","Paman","Kakek"],c:0},
+{q:"'Bint' (بنت) artinya?",a:["Anak perempuan","Ibu","Bibi","Kakak"],c:0},
+{q:"'Ustadz' (أستاذ) artinya?",a:["Dokter","Guru","Polisi","Petani"],c:1},
+
+{q:"'Tholib' (طالب) artinya?",a:["Guru","Murid","Dokter","Teman"],c:1},
+{q:"'Jamiil' (جميل) artinya?",a:["Jelek","Indah","Kotor","Buruk"],c:1},
+{q:"'Kabir' (كبير) artinya?",a:["Kecil","Besar","Pendek","Tipis"],c:1},
+{q:"'Shoghir' (صغير) artinya?",a:["Besar","Kecil","Tinggi","Panjang"],c:1},
+{q:"'Tawil' (طويل) artinya?",a:["Pendek","Panjang/Tinggi","Kecil","Tipis"],c:1},
+
+{q:"'Qosir' (قصير) artinya?",a:["Panjang","Pendek","Besar","Tinggi"],c:1},
+{q:"'Na'am' (نعم) artinya?",a:["Tidak","Ya","Mungkin","Halo"],c:1},
+{q:"'La' (لا) artinya?",a:["Ya","Tidak","Halo","Maaf"],c:1},
+{q:"'Syukron' (شكرا) artinya?",a:["Maaf","Tolong","Terima kasih","Halo"],c:2},
+{q:"'Afwan' (عفوا) artinya?",a:["Maaf","Terima kasih","Tolong","Halo"],c:0}
+]
+
+};
+
+// ================== AUTO MENU MAPEL ==================
+const menuDiv=document.getElementById("menu");
+Object.keys(db).forEach(mapel=>{
+let btn=document.createElement("button");
+btn.innerText=mapel;
+btn.onclick=()=>mulai(mapel);
+menuDiv.appendChild(btn);
+});
+
+// ================== QUIZ SYSTEM ==================
+let soal=[];
+let no=0;
+let skor=0;
+let waktu;
+let sisa=15;
+
+function mulai(mapel){
+soal=[...db[mapel]].sort(()=>Math.random()-0.5);
+no=0; skor=0;
+menu.style.display="none";
+quiz.style.display="block";
+tampil();
+}
+
+function tampil(){
+clearInterval(waktu);
+sisa=15;
+timer.innerText="⏳ "+sisa+" detik";
+
+waktu=setInterval(()=>{
+sisa--;
+timer.innerText="⏳ "+sisa+" detik";
+if(sisa==0) next();
+},1000);
+
+let data=soal[no];
+q.innerText=data.q;
+
+opsi.innerHTML="";
+data.a.forEach((pil,i)=>{
+opsi.innerHTML+=
+`<button class='choice' onclick='jawab(${i})'>${pil}</button>`;
+});
+}
+
+function jawab(i){
+if(i==soal[no].c) skor++;
+next();
+}
+
+function next(){
+clearInterval(waktu);
+no++;
+if(no>=soal.length) selesai();
+else tampil();
+}
+
+function selesai(){
+quiz.style.display="none";
+hasil.innerHTML=
+"🎉 Skor kamu: "+skor+"/"+soal.length+
+"<br><br><button onclick='location.reload()'>Main Lagi</button>";
+}
+</script>
+
+</body>
+</html>
